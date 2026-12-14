@@ -2,8 +2,8 @@ package sc;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
-import jargs.gnu.CmdLineParser;
-import jargs.gnu.CmdLineParser.Option;
+import com.sanityinc.jargs.CmdLineParser;
+import com.sanityinc.jargs.CmdLineParser.Option;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.LoggerFactory;
 import sc.api.plugins.IGamePlugin;
@@ -24,6 +24,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.StringTokenizer;
 import java.util.concurrent.ExecutorService;
@@ -65,22 +66,22 @@ public class TestClient extends XStreamClient {
 
     // define commandline options
     CmdLineParser parser = new CmdLineParser();
-    Option hostOption = parser.addStringOption('h', "host");
-    Option portOption = parser.addIntegerOption('p', "port");
-    Option loglevelOption = parser.addStringOption("loglevel");
+    Option<String> hostOption = parser.addStringOption('h', "host");
+    Option<Integer> portOption = parser.addIntegerOption('p', "port");
+    Option<String> loglevelOption = parser.addStringOption("loglevel");
 
-    Option noTimeoutOption = parser.addBooleanOption("no-timeout");
-    Option[] noTimeoutOptions = {parser.addBooleanOption("no-timeout1"), parser.addBooleanOption("no-timeout2")};
+    Option<Boolean> noTimeoutOption = parser.addBooleanOption("no-timeout");
+    List<Option<Boolean>> noTimeoutOptions = List.of(parser.addBooleanOption("no-timeout1"), parser.addBooleanOption("no-timeout2"));
 
-    Option serverOption = parser.addBooleanOption("start-server");
-    Option serverLocationOption = parser.addStringOption("server");
+    Option<Boolean> serverOption = parser.addBooleanOption("start-server");
+    Option<String> serverLocationOption = parser.addStringOption("server");
 
-    Option numberOfTestsOption = parser.addIntegerOption('t', "tests");
-    Option minTestsOption = parser.addIntegerOption("min-tests");
-    Option significanceOption = parser.addDoubleOption("significance");
+    Option<Integer> numberOfTestsOption = parser.addIntegerOption('t', "tests");
+    Option<Integer> minTestsOption = parser.addIntegerOption("min-tests");
+    Option<Double> significanceOption = parser.addDoubleOption("significance");
 
-    Option[] execOptions = {parser.addStringOption("player1"), parser.addStringOption("player2")};
-    Option[] nameOptions = {parser.addStringOption("name1"), parser.addStringOption("name2")};
+    List<Option<String>> execOptions = List.of(parser.addStringOption("player1"), parser.addStringOption("player2"));
+    List<Option<String>> nameOptions = List.of(parser.addStringOption("name1"), parser.addStringOption("name2"));
 
     try {
       parser.parse(args);
@@ -93,7 +94,7 @@ public class TestClient extends XStreamClient {
     sc.server.Configuration.loadServerProperties();
 
     // read commandline options
-    String loglevel = (String) parser.getOptionValue(loglevelOption, null);
+    String loglevel = parser.getOptionValue(loglevelOption, null);
     if (loglevel != null) {
       Level level = Level.toLevel(loglevel, null);
       if (level == null)
@@ -102,14 +103,14 @@ public class TestClient extends XStreamClient {
         logger.setLevel(level);
     }
 
-    String host = (String) parser.getOptionValue(hostOption, "localhost");
-    boolean startServer = (boolean) parser.getOptionValue(serverOption, false);
-    int port = (int) parser.getOptionValue(portOption, startServer ? SharedConfiguration.DEFAULT_TESTSERVER_PORT : SharedConfiguration.DEFAULT_PORT);
+    String host = parser.getOptionValue(hostOption, "localhost");
+    boolean startServer = parser.getOptionValue(serverOption, false);
+    int port = parser.getOptionValue(portOption, startServer ? SharedConfiguration.DEFAULT_TESTSERVER_PORT : SharedConfiguration.DEFAULT_PORT);
 
-    int numberOfTests = (int) parser.getOptionValue(numberOfTestsOption, 100);
-    significance = (Double) parser.getOptionValue(significanceOption);
+    int numberOfTests = parser.getOptionValue(numberOfTestsOption, 100);
+    significance = parser.getOptionValue(significanceOption);
     if (significance != null) {
-      minTests = (int) parser.getOptionValue(minTestsOption, 20);
+      minTests = parser.getOptionValue(minTestsOption, 20);
       if (numberOfTests > 170) {
         logger.error("With significance testing the number of tests must not exceed 170!");
         exit(2);
@@ -118,11 +119,11 @@ public class TestClient extends XStreamClient {
 	  
 	// TODO also try neighboring files, currently only pwd
 
-    boolean noTimeout = (boolean) parser.getOptionValue(noTimeoutOption, false);
+    boolean noTimeout = parser.getOptionValue(noTimeoutOption, false);
     for (int i = 0; i < 2; i++) {
-      players[i].canTimeout = !(noTimeout || (boolean) parser.getOptionValue(noTimeoutOptions[i], false));
-      players[i].name = (String) parser.getOptionValue(nameOptions[i], "player" + (i + 1));
-	  String playerFile = (String) parser.getOptionValue(execOptions[i], null);
+      players[i].canTimeout = !(noTimeout || parser.getOptionValue(noTimeoutOptions.get(i), false));
+      players[i].name = parser.getOptionValue(nameOptions.get(i), "player" + (i + 1));
+	  String playerFile = parser.getOptionValue(execOptions.get(i), null);
       players[i].executable = playerFile == null ? findInClasspath(new File("defaultplayer.jar")) : new File(playerFile);
       players[i].isJar = Util.isJar(players[i].executable);
     }
@@ -137,7 +138,7 @@ public class TestClient extends XStreamClient {
 	File stderr = new File(logDir, "server_port" + port + "-err.log");
     try {
       if (startServer) {
-		String serverFile = (String) parser.getOptionValue(serverLocationOption, null);
+		String serverFile = parser.getOptionValue(serverLocationOption, null);
         File serverLocation = serverFile == null ? findInClasspath(new File("server.jar")) : new File(serverFile);
         logger.info("Starting server from {}", serverLocation);
         ProcessBuilder builder = new ProcessBuilder("java", "-classpath", classpath, "-Dfile.encoding=UTF-8", "-jar", serverLocation.getName(), "--port", String.valueOf(port));
