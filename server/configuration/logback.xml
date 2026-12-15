@@ -3,9 +3,9 @@
 <!-- This config is used when server/configuration is added to the classpath -->
 <configuration>
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-        <layout class="ch.qos.logback.classic.PatternLayout">
-            <Pattern>%d{HH:mm:ss.SSS} %-5level %36logger{36} - %msg%n</Pattern>
-        </layout>
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %36logger{36} - %msg%n</pattern>
+        </encoder>
     </appender>
 
     <!-- seems not to work: -->
