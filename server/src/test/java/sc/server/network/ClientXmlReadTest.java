@@ -21,8 +21,9 @@ public class ClientXmlReadTest {
     }
   }
 
-  /** Denotes an empty ObjectStream (to be used with XStream). */
-  private static final String EMPTY_OBJECT_STREAM = "<protocol></protocol>";
+  /** An opened but never closed ObjectStream (to be used with XStream).
+   * A closed one would make the receiver disconnect the client, racing with sends. */
+  private static final String OPEN_OBJECT_STREAM = "<protocol>";
 
   @Test @Timeout(2)
   public void clientReceivePacketTest() throws IOException, InterruptedException {
@@ -42,7 +43,7 @@ public class ClientXmlReadTest {
 
   @Test
   public void clientSendPacketTest() throws IOException {
-    StringNetworkInterface stringInterface = new StringNetworkInterface(EMPTY_OBJECT_STREAM);
+    StringNetworkInterface stringInterface = new StringNetworkInterface(OPEN_OBJECT_STREAM);
     Client client = new Client(stringInterface);
     aliasExamplePacket(client);
 
