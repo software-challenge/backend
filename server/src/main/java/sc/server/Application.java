@@ -1,9 +1,8 @@
 package sc.server;
 
-import jargs.gnu.CmdLineParser;
-import jargs.gnu.CmdLineParser.IllegalOptionValueException;
-import jargs.gnu.CmdLineParser.Option;
-import jargs.gnu.CmdLineParser.UnknownOptionException;
+import com.sanityinc.jargs.CmdLineParser;
+import com.sanityinc.jargs.CmdLineParser.Option;
+import com.sanityinc.jargs.CmdLineParser.OptionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sc.shared.SharedConfiguration;
@@ -28,11 +27,7 @@ public final class Application {
     try {
       logger.info("Parsing command line arguments...");
       parseArguments(params);
-    } catch (IllegalOptionValueException e) {
-      logger.error("Illegal option value: " + e.getMessage());
-      e.printStackTrace();
-      return;
-    } catch (UnknownOptionException e) {
+    } catch (OptionException e) {
       logger.error(e.getMessage());
       e.printStackTrace();
       return;
@@ -72,30 +67,29 @@ public final class Application {
     }
   }
 
-  public static void parseArguments(String[] params)
-          throws IllegalOptionValueException, UnknownOptionException {
+  public static void parseArguments(String[] params) throws OptionException {
     CmdLineParser parser = new CmdLineParser();
-    Option pluginDirOption = parser.addStringOption(Configuration.PLUGINS_OPTION);
-    Option portOption = parser.addIntegerOption('p', Configuration.PORT_KEY);
-    Option noTimeoutOption = parser.addBooleanOption("no-timeout");
+    Option<String> pluginDirOption = parser.addStringOption(Configuration.PLUGINS_OPTION);
+    Option<Integer> portOption = parser.addIntegerOption('p', Configuration.PORT_KEY);
+    Option<Boolean> noTimeoutOption = parser.addBooleanOption("no-timeout");
 
-    Option loadGameFileOption = parser.addStringOption(Configuration.GAMELOADFILE);
-    Option turnToLoadOption = parser.addIntegerOption(Configuration.TURN_TO_LOAD);
-    Option saveReplayOption = parser.addBooleanOption(Configuration.SAVE_REPLAY);
+    Option<String> loadGameFileOption = parser.addStringOption(Configuration.GAMELOADFILE);
+    Option<Integer> turnToLoadOption = parser.addIntegerOption(Configuration.TURN_TO_LOAD);
+    Option<Boolean> saveReplayOption = parser.addBooleanOption(Configuration.SAVE_REPLAY);
     parser.parse(params);
 
     String port = parser.getOptionValue(portOption, SharedConfiguration.DEFAULT_PORT).toString();
     Configuration.set(Configuration.PORT_KEY, port);
 
-    boolean noTimeout = (Boolean) parser.getOptionValue(noTimeoutOption, false);
+    boolean noTimeout = parser.getOptionValue(noTimeoutOption, false);
     if(noTimeout) {
       logger.info("Disabling player timeouts");
       Configuration.set(Configuration.TIMEOUT, false);
     }
 
-    String loadGameFile = (String) parser.getOptionValue(loadGameFileOption, null);
-    Integer turnToLoad = (Integer) parser.getOptionValue(turnToLoadOption, 0);
-    Boolean saveReplay = (Boolean) parser.getOptionValue(saveReplayOption, false);
+    String loadGameFile = parser.getOptionValue(loadGameFileOption, null);
+    Integer turnToLoad = parser.getOptionValue(turnToLoadOption, 0);
+    Boolean saveReplay = parser.getOptionValue(saveReplayOption, false);
 
     if (loadGameFile != null) {
       Configuration.set(Configuration.GAMELOADFILE, loadGameFile);
@@ -106,7 +100,7 @@ public final class Application {
     if (saveReplay)
       Configuration.set(Configuration.SAVE_REPLAY, saveReplay.toString());
 
-    String pluginPath = (String) parser.getOptionValue(pluginDirOption, null);
+    String pluginPath = parser.getOptionValue(pluginDirOption, null);
     if (pluginPath != null) {
       File pluginDir = new File(pluginPath).getAbsoluteFile();
       if (pluginDir.exists() && pluginDir.isDirectory()) {

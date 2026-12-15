@@ -1,6 +1,6 @@
 package sc.player.util;
 
-import jargs.gnu.CmdLineParser;
+import com.sanityinc.jargs.CmdLineParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sc.api.plugins.IGamePlugin;
@@ -40,11 +40,11 @@ public class Starter {
 
     // Parameter definieren
     CmdLineParser parser = new CmdLineParser();
-    CmdLineParser.Option hostOption = parser.addStringOption('h', "host");
-    CmdLineParser.Option portOption = parser.addIntegerOption('p', "port");
-    CmdLineParser.Option reservationOption = parser.addStringOption('r', "reservation");
-    CmdLineParser.Option roomOption = parser.addStringOption("room");
-    CmdLineParser.Option verifyOption = parser.addBooleanOption("verify");
+    CmdLineParser.Option<String> hostOption = parser.addStringOption('h', "host");
+    CmdLineParser.Option<Integer> portOption = parser.addIntegerOption('p', "port");
+    CmdLineParser.Option<String> reservationOption = parser.addStringOption('r', "reservation");
+    CmdLineParser.Option<String> roomOption = parser.addStringOption("room");
+    CmdLineParser.Option<Boolean> verifyOption = parser.addBooleanOption("verify");
 
     try {
       // Parameter auslesen
@@ -59,10 +59,10 @@ public class Starter {
       System.exit(0);
 
     // Parameter laden
-    String host = (String) parser.getOptionValue(hostOption, "localhost");
-    int port = (Integer) parser.getOptionValue(portOption, SharedConfiguration.DEFAULT_PORT);
-    String reservation = (String) parser.getOptionValue(reservationOption);
-    String room = (String) parser.getOptionValue(roomOption);
+    String host = parser.getOptionValue(hostOption, "localhost");
+    int port = parser.getOptionValue(portOption, SharedConfiguration.DEFAULT_PORT);
+    String reservation = parser.getOptionValue(reservationOption);
+    String room = parser.getOptionValue(roomOption);
 
     // einen neuen client erzeugen
     try {
